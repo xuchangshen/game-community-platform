@@ -1,0 +1,329 @@
+:root {
+  --gc-bg: #0b0e16;
+  --gc-bg-soft: #111624;
+  --gc-card: #151b2b;
+  --gc-card-hover: #1b2236;
+  --gc-border: #232b40;
+  --gc-text: #e8ecf6;
+  --gc-text-soft: #9aa5bd;
+  --gc-text-dim: #8b97b0;
+  --gc-primary: #7c5cff;
+  --gc-primary-soft: rgba(124, 92, 255, 0.15);
+  --gc-cyan: #35d0e0;
+  --gc-gradient: linear-gradient(120deg, #7c5cff 0%, #4d8bff 55%, #35d0e0 100%);
+  --gc-radius: 14px;
+  --gc-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--gc-bg);
+  color: var(--gc-text);
+  font-family: 'HarmonyOS Sans SC', 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#app {
+  min-height: 100vh;
+  background:
+    radial-gradient(1200px 500px at 15% -10%, rgba(124, 92, 255, 0.18), transparent 60%),
+    radial-gradient(900px 420px at 90% 0%, rgba(53, 208, 224, 0.1), transparent 55%),
+    var(--gc-bg);
+}
+
+.gc-container {
+  width: min(1200px, calc(100% - 48px));
+  margin: 0 auto;
+}
+
+.gc-page {
+  padding: 28px 0 64px;
+}
+
+.gc-card {
+  background: var(--gc-card);
+  border: 1px solid var(--gc-border);
+  border-radius: var(--gc-radius);
+  overflow: hidden;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gc-card--hover:hover {
+  transform: translateY(-3px);
+  border-color: rgba(124, 92, 255, 0.5);
+  box-shadow: var(--gc-shadow);
+}
+
+.gc-panel {
+  background: var(--gc-bg-soft);
+  border: 1px solid var(--gc-border);
+  border-radius: var(--gc-radius);
+  padding: 20px;
+}
+
+.gc-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 34px 0 16px;
+}
+
+.gc-section-head h2 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gc-section-head h2::before {
+  content: '';
+  width: 4px;
+  height: 18px;
+  border-radius: 3px;
+  background: var(--gc-gradient);
+}
+
+.gc-section-head .more {
+  font-size: 13px;
+  color: var(--gc-text-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.gc-section-head .more:hover {
+  color: var(--gc-primary);
+}
+
+.gc-muted {
+  color: var(--gc-text-soft);
+}
+
+.gc-dim {
+  color: var(--gc-text-dim);
+}
+
+.gc-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 20px;
+  background: var(--gc-primary-soft);
+  color: #b7a6ff;
+  border: 1px solid rgba(124, 92, 255, 0.28);
+}
+
+.gc-chip--cyan {
+  background: rgba(53, 208, 224, 0.12);
+  color: #7fe3ee;
+  border-color: rgba(53, 208, 224, 0.3);
+}
+
+.gc-chip--gray {
+  background: rgba(154, 165, 189, 0.12);
+  color: var(--gc-text-soft);
+  border-color: rgba(154, 165, 189, 0.2);
+}
+
+.gc-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--gc-text-dim);
+  flex-wrap: wrap;
+}
+
+.gc-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.gc-empty {
+  padding: 48px 0;
+  text-align: center;
+  color: var(--gc-text-dim);
+  font-size: 14px;
+}
+
+.gc-clamp-1 {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.gc-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.gc-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.gc-content {
+  line-height: 1.9;
+  font-size: 15px;
+  color: #cfd6e6;
+  word-break: break-word;
+}
+
+.gc-content p {
+  margin: 0 0 16px;
+}
+
+.gc-pagination {
+  display: flex;
+  justify-content: center;
+  margin-top: 28px;
+}
+
+.el-button--primary {
+  --el-button-bg-color: #6c4dff;
+  --el-button-border-color: #6c4dff;
+  --el-button-hover-bg-color: #8266ff;
+  --el-button-hover-border-color: #8266ff;
+  --el-button-active-bg-color: #5b3df0;
+  --el-button-active-border-color: #5b3df0;
+}
+
+.el-input__wrapper,
+.el-textarea__inner {
+  background-color: #101625;
+}
+
+.el-table {
+  --el-table-bg-color: transparent;
+  --el-table-tr-bg-color: transparent;
+  --el-table-header-bg-color: #121828;
+  --el-table-border-color: var(--gc-border);
+  --el-table-row-hover-bg-color: #182034;
+}
+
+.el-table th.el-table__cell {
+  color: var(--gc-text-soft);
+  font-weight: 600;
+}
+
+.el-dialog,
+.el-drawer {
+  --el-dialog-bg-color: var(--gc-bg-soft);
+  --el-drawer-bg-color: var(--gc-bg-soft);
+}
+
+.el-tabs__item {
+  color: var(--gc-text-soft);
+}
+
+.el-tabs__item.is-active {
+  color: #b9a9ff;
+}
+
+/* ========== 视觉增强：滚动入场动画 ========== */
+/* 卡片初始状态：透明 + 轻微上移，进入视口后由 JS 加上 .is-visible 触发动画 */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 尊重系统减弱动画偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ========== 视觉增强：点赞/收藏按钮弹跳 ========== */
+/* 按钮被触发的瞬间，图标做一次缩放弹跳 */
+@keyframes gc-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.35); }
+  70% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+
+.gc-pop {
+  animation: gc-pop 0.45s ease;
+}
+
+/* ========== 视觉增强：首页背景微光流动 ========== */
+/* 在 #app 上叠加一层缓慢漂移的光晕伪元素，不改动原有背景布局 */
+#app {
+  position: relative;
+}
+
+#app::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(600px 300px at 15% 0%, rgba(124, 92, 255, 0.12), transparent 70%),
+    radial-gradient(500px 260px at 85% 5%, rgba(53, 208, 224, 0.08), transparent 70%);
+  animation: gc-bg-drift 16s ease-in-out infinite alternate;
+  z-index: 0;
+}
+
+#app > * {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes gc-bg-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(24px, 12px, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #app::before {
+    animation: none;
+  }
+}
