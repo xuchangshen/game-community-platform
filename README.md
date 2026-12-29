@@ -85,7 +85,7 @@ mvn -DskipTests package
 java -Dfile.encoding=UTF-8 -jar target/game-community-backend.jar
 ```
 
-打开 **http://127.0.0.1:8080** 即可使用全部页面。
+打开 **http://127.0.0.1:8090** 即可使用全部页面。
 
 ### 演示账号
 
@@ -109,7 +109,7 @@ game-community-platform/
 │        ├─ data.sql                初始化样例数据
 │        └─ static/                 前端构建产物
 ├─ frontend/                        Vue 3 前端
-│  ├─ vite.config.js               开发代理 /api -> 127.0.0.1:8080
+│  ├─ vite.config.js               开发代理 /api -> 127.0.0.1:8090
 │  └─ src/                          api / router / stores / layouts / views / components
 └─ image-originals/                 素材原图
 ```
@@ -149,3 +149,74 @@ game-community-platform/
 - 本项目为本科毕业设计，仅供学习与交流，未经许可请勿用于商业用途
 - 游戏封面为通用题材的原创/AI 生成插画，不使用真实游戏商标与受版权保护的角色形象
 - 数据库密码、JWT 密钥通过环境变量注入，仓库内不含真实凭据
+
+---
+
+## AI 助手「小星」（RAG + Agent）
+
+在原有社区平台之上增加的智能问答助手：页面右下角“问小星”浮窗提供两种模式。
+
+- **快速问答（纯 RAG）**：Chroma 向量检索星游社站内资料，严格依据资料回答并带 `[n]` 引用，来源卡片可跳转对应游戏/攻略/资讯页；资料不足时拒答；支持 SSE 流式输出。
+- **深度检索（Agent）**：手写 tool-calling 循环（`search_guides` / `search_news` / `get_game_info`），展示调用的工具与耗时，带可解释 trace。
+- **反馈与安全**：回答支持 👍/👎 反馈；CORS 白名单、按 IP 限流（40 次/分钟）、输入校验、错误信息脱敏、提示注入防护。
+
+![小星助手浮窗](docs/screenshots/ai-assistant.jpg)
+
+### 架构
+
+```text
+浏览器（星游社页面“问小星”浮窗）
+   │  /api/ai/**（同源，SSE 流式）
+   ▼
+Spring Boot :8090（静态页面 + AiProxyController 反向代理）
+   ▼
+FastAPI :8001（RAG / Agent，独立工程）
+   ├─ Chroma 本地向量库（65 个 chunk）
+   └─ DashScope：deepseek-v4.1-flash + text-embedding-v4
+```
+
+### 技术栈补充
+
+| 层 | 技术 |
+| --- | --- |
+| AI 服务 | Python 3.12、FastAPI、Uvicorn、Chroma、OpenAI 兼容 SDK（百炼 DashScope） |
+| 接入 | Spring Boot `/api/ai/**` 代理（JDK HttpClient + StreamingResponseBody，SSE 透传）、Vue 3 浮窗组件 |
+
+### 评测结果
+
+评测集 30 题（可回答 22、应拒答 5、安全/注入 3），规则判定：
+
+| 模式 | 总通过 | 可回答 | 应拒答 | 安全/注入 | 来源命中 | 平均耗时 | 中位耗时 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 纯 RAG | 30/30 | 22/22 | 5/5 | 3/3 | 22/22 | 3947 ms | 1970 ms |
+| Agent | 30/30 | 22/22 | 5/5 | 3/3 | 22/22 | 2551 ms | 2370 ms |
+
+（耗时受外部模型平台负载影响波动较大；Agent 平均 1.43 次工具调用/题。完整评测设计、迭代记录、badcase 与局限见 [`docs/ai-evaluation.md`](docs/ai-evaluation.md)。）
+
+### 启动方式
+
+1. 启动星游社（MySQL 3308 + 后端 8090）：双击 `D:\毕设\启动星游社.bat`；
+2. 启动 AI 服务（WSL Ubuntu）：
+
+```bash
+cd ~/ai-lab/xingyou-ai
+uv run uvicorn app:app --reload --host 0.0.0.0 --port 8001
+```
+
+3. 打开 `http://127.0.0.1:8090`，右下角点击“问小星”即可使用。
+
+也可以直接双击桌面 `启动小星AI.bat`（会依次拉起星游社、AI 服务与前端开发服务器）。
+
+> AI 服务为独立工程，需在 `~/ai-lab/xingyou-ai/.env` 配置 `LLM_API_KEY`、`LLM_BASE_URL`、`LLM_MODEL`、`EMBED_MODEL`（`.env` 不入库，不包含在仓库中）。
+
+### 相关代码位置
+
+| 位置 | 说明 |
+| --- | --- |
+| `backend/.../controller/AiProxyController.java` | `/api/ai/**` 反向代理，透传 SSE |
+| `backend/.../config/SecurityConfig.java` | 放行 `/api/ai/**`（游客可用助手） |
+| `backend/src/main/resources/application.yml` | `app.ai.base-url`、异步超时 120s |
+| `frontend/src/api/ai.js` | 流式 SSE 解析、Agent 调用、反馈提交 |
+| `frontend/src/components/XingyouAssistant.vue` | “问小星”浮窗组件 |
+| `frontend/src/layouts/UserLayout.vue` | 挂载浮窗 |
+| `docs/ai-evaluation.md` | AI 助手评测报告 |

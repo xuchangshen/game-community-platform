@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: 8090
   servlet:
     encoding:
       charset: UTF-8
@@ -39,6 +39,9 @@ spring:
   web:
     resources:
       add-mappings: true
+  mvc:
+    async:
+      request-timeout: 120000
 
 mybatis-plus:
   configuration:
@@ -58,6 +61,8 @@ app:
     expire-days: 7
   cors:
     allowed-origins: http://localhost:5173,http://127.0.0.1:5173
+  ai:
+    base-url: ${AI_BASE_URL:http://127.0.0.1:8001}
 
 logging:
   level:

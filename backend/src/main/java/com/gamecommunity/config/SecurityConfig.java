@@ -80,6 +80,7 @@ public class SecurityConfig {
                                 "/api/search", "/api/search/**",
                                 "/api/banners", "/api/banners/**",
                                 "/api/users/*/public").permitAll()
+                        .requestMatchers("/api/ai/**").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         // 非 /api 路径为前端静态资源与 SPA 路由，交由页面自身控制
                         .requestMatchers(request -> !request.getRequestURI().startsWith("/api")).permitAll()

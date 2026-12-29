@@ -110,6 +110,8 @@
         </div>
       </div>
     </el-drawer>
+
+    <XingyouAssistant />
   </div>
 </template>
 
@@ -119,6 +121,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Menu, Search } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores/user'
+import XingyouAssistant from '@/components/XingyouAssistant.vue'
 
 const store = useUserStore()
 const router = useRouter()
