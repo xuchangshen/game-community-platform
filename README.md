@@ -160,7 +160,9 @@ game-community-platform/
 - **深度检索（Agent）**：手写 tool-calling 循环（`search_guides` / `search_news` / `get_game_info`），展示调用的工具与耗时，带可解释 trace。
 - **反馈与安全**：回答支持 👍/👎 反馈；CORS 白名单、按 IP 限流（40 次/分钟）、输入校验、错误信息脱敏、提示注入防护。
 
-![小星助手浮窗](docs/screenshots/ai-assistant.jpg)
+| 快速问答（RAG + 来源引用） | 深度检索（Agent + 工具 trace） |
+| --- | --- |
+| ![小星助手浮窗](docs/screenshots/ai-assistant.jpg) | ![小星助手深度检索](docs/screenshots/ai-assistant-agent.jpg) |
 
 ### 架构
 
