@@ -7,11 +7,11 @@
             <span class="xy-avatar">星</span>
             <div>
               <strong>小星助手</strong>
-              <small>{{ mode === 'agent' ? 'Agent 深度检索' : '基于星游社站内资料回答' }}</small>
+              <small>{{ mode === 'agent' ? 'Agent 深度检索（单轮）' : conversationId ? '多轮对话中，可继续追问' : '基于星游社站内资料回答' }}</small>
             </div>
           </div>
           <div class="xy-header__actions">
-            <button type="button" :disabled="loading" @click="clearChat">清空</button>
+            <button type="button" :disabled="loading" @click="clearChat">新对话</button>
             <button type="button" aria-label="关闭" @click="open = false">×</button>
           </div>
         </header>
@@ -27,7 +27,7 @@
 
         <div ref="listRef" class="xy-messages">
           <div v-if="!messages.length" class="xy-welcome">
-            <p>你好，我是小星。可以问我攻略、资讯、游戏评分和平台，我只依据星游社站内资料回答，并给出出处。</p>
+            <p>你好，我是小星。可以问我攻略、资讯、游戏评分和平台，我只依据星游社站内资料回答，并给出出处。连续提问时可以直接说「那它的评分呢？」。</p>
             <button v-for="q in suggestions" :key="q" type="button" class="xy-suggest" @click="ask(q)">
               {{ q }}
             </button>
@@ -100,7 +100,12 @@ const mode = ref('rag')
 const input = ref('')
 const loading = ref(false)
 const messages = ref([])
+const conversationId = ref(null)
 const listRef = ref(null)
+
+function newConversationId() {
+  return `web-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+}
 
 const suggestions = [
   '艾尔登法环新手开荒生命值点到多少？',
@@ -124,6 +129,8 @@ function scrollToBottom() {
 function clearChat() {
   if (loading.value) return
   messages.value = []
+  // 开新会话，避免下一轮继续沿用旧上下文
+  conversationId.value = null
 }
 
 function onEnter(e) {
@@ -175,20 +182,25 @@ async function ask(text) {
       msg.latency_ms = data.latency_ms || 0
     } else {
       let sources = []
-      await streamChat(q, {
-        onSources: (list) => {
-          sources = list || []
+      if (!conversationId.value) conversationId.value = newConversationId()
+      await streamChat(
+        q,
+        {
+          onSources: (list) => {
+            sources = list || []
+          },
+          onDelta: (delta) => {
+            msg.content += delta
+            scrollToBottom()
+          },
+          onDone: (data) => {
+            msg.citations = filterCitations(msg.content, sources)
+            msg.trace_id = data.trace_id || ''
+            msg.latency_ms = data.latency_ms || 0
+          }
         },
-        onDelta: (delta) => {
-          msg.content += delta
-          scrollToBottom()
-        },
-        onDone: (data) => {
-          msg.citations = filterCitations(msg.content, sources)
-          msg.trace_id = data.trace_id || ''
-          msg.latency_ms = data.latency_ms || 0
-        }
-      })
+        { conversation_id: conversationId.value }
+      )
       if (!msg.content) msg.content = '小星暂时没有返回内容，请稍后再试。'
     }
   } catch (err) {

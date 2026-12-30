@@ -21,11 +21,15 @@ function parseBlock(block, handlers) {
   else if (event === 'error') throw new Error(payload.error || 'AI 服务出错')
 }
 
-export async function streamChat(query, handlers = {}, { top_k = 4, game_name = null, signal } = {}) {
+export async function streamChat(
+  query,
+  handlers = {},
+  { top_k = 4, game_name = null, conversation_id = null, signal } = {}
+) {
   const resp = await fetch(`${AI_BASE}/api/chat/stream`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query, game_name, top_k }),
+    body: JSON.stringify({ query, game_name, top_k, conversation_id }),
     signal
   })
   if (!resp.ok || !resp.body) {
